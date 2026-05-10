@@ -24,27 +24,31 @@ public class TransactionIngestor {
             reader.readLine();
 
             while ((line = reader.readLine()) != null && lineCount < 1000) {
-                String[] parts = line.split(",");
+                try {
+                    String[] parts = line.split(",");
 
-                int step = Integer.parseInt(parts[0]);
-                Type type = Type.valueOf(parts[1]);
-                BigDecimal amount = new BigDecimal(parts[2]);
-                String nameOrig = parts[3];
-                BigDecimal oldbalanceOrg = new BigDecimal(parts[4]);
-                BigDecimal newbalanceOrig = new BigDecimal(parts[5]);
-                String nameDest = parts[6];
-                BigDecimal oldbalanceDest = new BigDecimal(parts[7]);
-                BigDecimal newbalanceDest = new BigDecimal(parts[8]);
-                boolean isFraud = Integer.parseInt(parts[9]) == 1;
-                boolean isFlaggedFraud = Integer.parseInt(parts[10]) == 1;
+                    int step = Integer.parseInt(parts[0]);
+                    Type type = Type.valueOf(parts[1]);
+                    BigDecimal amount = new BigDecimal(parts[2]);
+                    String nameOrig = parts[3];
+                    BigDecimal oldbalanceOrg = new BigDecimal(parts[4]);
+                    BigDecimal newbalanceOrig = new BigDecimal(parts[5]);
+                    String nameDest = parts[6];
+                    BigDecimal oldbalanceDest = new BigDecimal(parts[7]);
+                    BigDecimal newbalanceDest = new BigDecimal(parts[8]);
+                    boolean isFraud = Integer.parseInt(parts[9]) == 1;
+                    boolean isFlaggedFraud = Integer.parseInt(parts[10]) == 1;
 
-                Customer customerOrig = new Customer(nameOrig, oldbalanceOrg, newbalanceOrig);
-                Customer customerDest = new Customer(nameDest, oldbalanceDest, newbalanceDest);
+                    Customer origin = new Customer(nameOrig, oldbalanceOrg, newbalanceOrig);
+                    Customer recipient = new Customer(nameDest, oldbalanceDest, newbalanceDest);
 
-                Transaction transaction = new Transaction(step, type, amount, customerOrig, customerDest, isFraud, isFlaggedFraud);
-                transactions.add(transaction);
+                    Transaction transaction = new Transaction(step, type, amount, origin, recipient, isFraud, isFlaggedFraud);
+                    transactions.add(transaction);
 
-                lineCount++;
+                    lineCount++;
+                } catch (IllegalArgumentException e) {
+                    System.err.println("Erro: " + line + " | " + e.getClass().getName() + ": " + e.getMessage());
+                }
             }
         } catch (IOException e) {
             System.err.println("Erro ao ler arquivo: " + e.getMessage());
@@ -53,3 +57,4 @@ public class TransactionIngestor {
         return transactions;
     }
 }
+
