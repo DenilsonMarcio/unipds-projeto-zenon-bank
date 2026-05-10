@@ -23,7 +23,7 @@ public class TransactionIngestor {
             // Skip header line
             reader.readLine();
 
-            while ((line = reader.readLine()) != null && lineCount < 1000) {
+            while ((line = reader.readLine()) != null && lineCount < 50000) {
                 try {
                     String[] parts = line.split(",");
 
