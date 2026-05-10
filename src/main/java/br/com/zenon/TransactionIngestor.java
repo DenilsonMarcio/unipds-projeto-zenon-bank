@@ -23,9 +23,14 @@ public class TransactionIngestor {
             // Skip header line
             reader.readLine();
 
-            while ((line = reader.readLine()) != null && lineCount < 50000) {
+            while ((line = reader.readLine()) != null && lineCount < 100000) {
                 try {
                     String[] parts = line.split(",");
+
+                    if (parts.length < 11) {
+                        System.err.println("Erro: Linha com poucos campos (esperado 11, encontrado " + parts.length + "): " + line);
+                        continue;
+                    }
 
                     int step = Integer.parseInt(parts[0]);
                     Type type = Type.valueOf(parts[1]);
